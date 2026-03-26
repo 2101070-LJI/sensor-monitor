@@ -1,0 +1,18 @@
+[Unit]
+Description=Node-RED
+After=network.target mysql.service
+
+[Service]
+Type=simple
+User=lee
+ExecStart=/usr/local/bin/node-red
+WorkingDirectory=/home/lee/.node-red
+Restart=on-failure
+RestartSec=10
+KillSignal=SIGINT
+SyslogIdentifier=node-red
+StandardOutput=syslog
+StandardError=syslog
+
+[Install]
+WantedBy=multi-user.target

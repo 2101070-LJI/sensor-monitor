@@ -1,0 +1,233 @@
+{
+  "dashboard": {
+    "id": null,
+    "uid": null,
+    "title": "Sensor Realtime Monitor",
+    "description": "LAMP MySQL → Grafana 실시간 센서 모니터링",
+    "tags": ["sensor", "mysql", "realtime"],
+    "timezone": "browser",
+    "refresh": "3s",
+    "schemaVersion": 38,
+    "version": 0,
+    "panels": [
+      {
+        "id": 1,
+        "type": "timeseries",
+        "title": "Temperature (°C) – All Sensors",
+        "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+        "datasource": {"type": "mysql", "uid": "${DS_UID}"},
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "palette-classic"},
+            "custom": {"lineWidth": 2, "fillOpacity": 10},
+            "unit": "celsius",
+            "min": 0,
+            "max": 50
+          }
+        },
+        "options": {
+          "tooltip": {"mode": "multi", "sort": "none"},
+          "legend": {"displayMode": "list", "placement": "bottom"}
+        },
+        "targets": [
+          {
+            "rawSql": "SELECT recorded_at AS time, sensor_id, temperature FROM sensor_data WHERE $__timeFilter(recorded_at) ORDER BY recorded_at ASC",
+            "format": "time_series",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "type": "timeseries",
+        "title": "Humidity (%) – All Sensors",
+        "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+        "datasource": {"type": "mysql", "uid": "${DS_UID}"},
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "palette-classic"},
+            "custom": {"lineWidth": 2, "fillOpacity": 10},
+            "unit": "percent",
+            "min": 0,
+            "max": 100
+          }
+        },
+        "options": {
+          "tooltip": {"mode": "multi"},
+          "legend": {"displayMode": "list", "placement": "bottom"}
+        },
+        "targets": [
+          {
+            "rawSql": "SELECT recorded_at AS time, sensor_id, humidity FROM sensor_data WHERE $__timeFilter(recorded_at) ORDER BY recorded_at ASC",
+            "format": "time_series",
+            "refId": "B"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "type": "gauge",
+        "title": "Latest Avg Temperature",
+        "gridPos": {"x": 0, "y": 8, "w": 4, "h": 4},
+        "datasource": {"type": "mysql", "uid": "${DS_UID}"},
+        "fieldConfig": {
+          "defaults": {
+            "unit": "celsius",
+            "min": 0, "max": 50,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"color": "blue",  "value": null},
+                {"color": "green", "value": 10},
+                {"color": "yellow","value": 28},
+                {"color": "red",   "value": 35}
+              ]
+            }
+          }
+        },
+        "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+        "targets": [
+          {
+            "rawSql": "SELECT NOW() AS time, ROUND(AVG(temperature),2) AS avg_temp FROM sensor_data WHERE recorded_at >= NOW() - INTERVAL 5 MINUTE",
+            "format": "time_series",
+            "refId": "C"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "type": "gauge",
+        "title": "Latest Avg Humidity",
+        "gridPos": {"x": 4, "y": 8, "w": 4, "h": 4},
+        "datasource": {"type": "mysql", "uid": "${DS_UID}"},
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "min": 0, "max": 100,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"color": "red",   "value": null},
+                {"color": "green", "value": 30},
+                {"color": "yellow","value": 70},
+                {"color": "red",   "value": 90}
+              ]
+            }
+          }
+        },
+        "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+        "targets": [
+          {
+            "rawSql": "SELECT NOW() AS time, ROUND(AVG(humidity),2) AS avg_hum FROM sensor_data WHERE recorded_at >= NOW() - INTERVAL 5 MINUTE",
+            "format": "time_series",
+            "refId": "D"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "type": "gauge",
+        "title": "Latest Avg Pressure",
+        "gridPos": {"x": 8, "y": 8, "w": 4, "h": 4},
+        "datasource": {"type": "mysql", "uid": "${DS_UID}"},
+        "fieldConfig": {
+          "defaults": {
+            "unit": "pressurehpa",
+            "min": 950, "max": 1050,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"color": "blue",  "value": null},
+                {"color": "green", "value": 1000},
+                {"color": "yellow","value": 1020}
+              ]
+            }
+          }
+        },
+        "options": {"reduceOptions": {"calcs": ["lastNotNull"]}},
+        "targets": [
+          {
+            "rawSql": "SELECT NOW() AS time, ROUND(AVG(pressure),2) AS avg_press FROM sensor_data WHERE recorded_at >= NOW() - INTERVAL 5 MINUTE",
+            "format": "time_series",
+            "refId": "E"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "type": "stat",
+        "title": "Total Records",
+        "gridPos": {"x": 12, "y": 8, "w": 4, "h": 4},
+        "datasource": {"type": "mysql", "uid": "${DS_UID}"},
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "steps": [{"color": "green", "value": null}]
+            }
+          }
+        },
+        "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "background"},
+        "targets": [
+          {
+            "rawSql": "SELECT NOW() AS time, COUNT(*) AS total_records FROM sensor_data",
+            "format": "time_series",
+            "refId": "F"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "type": "stat",
+        "title": "ALERT Count (last 5min)",
+        "gridPos": {"x": 16, "y": 8, "w": 4, "h": 4},
+        "datasource": {"type": "mysql", "uid": "${DS_UID}"},
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "thresholds"},
+            "thresholds": {
+              "steps": [
+                {"color": "green","value": null},
+                {"color": "red",  "value": 1}
+              ]
+            }
+          }
+        },
+        "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "background"},
+        "targets": [
+          {
+            "rawSql": "SELECT NOW() AS time, COUNT(*) AS alert_count FROM sensor_data WHERE status='ALERT' AND recorded_at >= NOW() - INTERVAL 5 MINUTE",
+            "format": "time_series",
+            "refId": "G"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "type": "table",
+        "title": "Latest 20 Sensor Readings",
+        "gridPos": {"x": 0, "y": 12, "w": 24, "h": 8},
+        "datasource": {"type": "mysql", "uid": "${DS_UID}"},
+        "fieldConfig": {
+          "defaults": {"custom": {"align": "center"}},
+          "overrides": [
+            {"matcher": {"id": "byName", "options": "status"},
+             "properties": [{"id": "custom.displayMode", "value": "color-background"},
+               {"id": "thresholds", "value": {"steps": [{"color": "green","value": null}]}}]}
+          ]
+        },
+        "options": {"sortBy": [{"displayName": "recorded_at", "desc": true}]},
+        "targets": [
+          {
+            "rawSql": "SELECT id, sensor_id, sensor_name, temperature, humidity, pressure, light, status, recorded_at FROM sensor_data ORDER BY recorded_at DESC LIMIT 20",
+            "format": "table",
+            "refId": "H"
+          }
+        ]
+      }
+    ],
+    "time": {"from": "now-15m", "to": "now"},
+    "timepicker": {}
+  },
+  "overwrite": true
+}
